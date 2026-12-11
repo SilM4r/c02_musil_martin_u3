@@ -4,12 +4,7 @@ import transforms.Point3D;
 
 import java.util.List;
 
-/**
- * Typy těles, která jde vytvořit z bočního panelu.
- * Každý typ si určuje, jaké parametry má (panel podle nich vytvoří vstupní pole),
- * a jak se z nich těleso vytvoří.
- * Nový typ = nová položka s parametry a metodou create.
- */
+// typy těles pro boční panel - parametry a vytvoření tělesa
 public enum SolidType {
     CUBE("krychle", "Střed", List.of(
             new Param("Hrana", 0.5, 0.05, 0.1, false))) {
@@ -54,15 +49,7 @@ public enum SolidType {
         }
     };
 
-    /**
-     * Popis jednoho parametru tělesa pro vstupní pole v panelu.
-     *
-     * @param label        popisek pole
-     * @param defaultValue výchozí hodnota
-     * @param min          nejmenší povolená hodnota
-     * @param step         krok šipek u pole
-     * @param integer      true = jen celá čísla (např. počet segmentů)
-     */
+    // parametr tělesa pro vstupní pole v panelu
     public record Param(String label, double defaultValue, double min, double step, boolean integer) {
     }
 
@@ -76,19 +63,14 @@ public enum SolidType {
         this.params = params;
     }
 
-    /**
-     * Vytvoří těleso tohoto typu.
-     *
-     * @param center bod, kolem kterého se těleso vytvoří (význam viz getCenterLabel)
-     * @param p      hodnoty parametrů ve stejném pořadí jako getParams()
-     */
+    // p - hodnoty parametrů v pořadí getParams()
     public abstract Solid create(Point3D center, double[] p);
 
     public String getLabel() {
         return label;
     }
 
-    /** Co znamená zadaný bod - střed tělesa, nebo střed podstavy. */
+    // střed tělesa, nebo střed podstavy
     public String getCenterLabel() {
         return centerLabel;
     }
@@ -97,7 +79,7 @@ public enum SolidType {
         return params;
     }
 
-    // zobrazí se v rozbalovacím seznamu
+    // text v rozbalovacím seznamu
     @Override
     public String toString() {
         return label;

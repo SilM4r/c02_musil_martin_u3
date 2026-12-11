@@ -11,15 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Boční panel; změny posílá controlleru přes listenery, controller do něj zpětně promítá stav kláves. */
+// boční panel - změny posílá controlleru přes listenery
 public class ControlPanel extends JPanel {
 
-    /** Co se má stát po kliknutí na „Vytvořit“. */
+    // tlačítko Vytvořit
     public interface CreateSolidListener {
-        /**
-         * @param center bod zadaný v panelu, nebo null = vytvořit před kamerou
-         * @param params hodnoty parametrů ve stejném pořadí jako type.getParams()
-         */
+        // center == null - vytvořit před kamerou
         void create(SolidType type, Point3D center, double[] params, String name, Color color);
     }
 
@@ -27,18 +24,18 @@ public class ControlPanel extends JPanel {
     private final JRadioButton radioSolid;
 
     private final JComboBox<String> comboSolids;
-    // při programové změně výběru nesmí listener poslat změnu zpátky controlleru
+    // programová změna výběru se neposílá zpět controlleru
     private boolean updatingSolids = false;
 
     private final JComboBox<SolidType> comboType;
     private final JPanel createPanel;
 
-    // střed / bod, kolem kterého se těleso vytvoří
+    // střed
     private final JLabel labelCenter;
     private final JCheckBox checkInFrontOfCamera;
     private final JSpinner spinnerX, spinnerY, spinnerZ;
 
-    // pole parametrů - přestaví se podle vybraného typu tělesa
+    // parametry podle typu tělesa
     private final JPanel paramsPanel;
     private final List<JSpinner> paramSpinners = new ArrayList<>();
 
@@ -117,7 +114,7 @@ public class ControlPanel extends JPanel {
         centerPanel.add(new JLabel("z:"));
         centerPanel.add(spinnerZ);
 
-        // zadaný bod jde upravit jen když se netvoří před kamerou
+        // bod jen když ne před kamerou
         checkInFrontOfCamera.addActionListener(e -> updateCenterEnabled());
         updateCenterEnabled();
 
@@ -173,12 +170,12 @@ public class ControlPanel extends JPanel {
         helpPanel.setBorder(new TitledBorder("Klávesy"));
         helpPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         helpPanel.add(new JLabel("<html>WSAD – pohyb<br>Shift / Ctrl – nahoru / dolů<br>"
-                + "Q / E – otočení<br>R / F – náklon</html>"));
+                + "Q / E – otočení<br>R / F – náklon<br>+ / − – měřítko (těleso)</html>"));
 
-        // BoxLayout jinak panely neroztáhne na šířku sidebaru
+        // roztažení na šířku panelu
         modePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, modePanel.getPreferredSize().height));
         selectPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, selectPanel.getPreferredSize().height));
-        rebuildParams();   // naplní pole parametrů podle výchozího typu
+        rebuildParams();
         helpPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, helpPanel.getPreferredSize().height));
 
         add(modePanel);
@@ -208,7 +205,7 @@ public class ControlPanel extends JPanel {
         spinnerZ.setEnabled(enabled);
     }
 
-    /** Vytvoří vstupní pole pro parametry vybraného typu tělesa. */
+    // pole parametrů pro vybraný typ
     private void rebuildParams() {
         SolidType type = (SolidType) comboType.getSelectedItem();
         labelCenter.setText(type.getCenterLabel() + ":");
@@ -222,7 +219,7 @@ public class ControlPanel extends JPanel {
             paramSpinners.add(spinner);
         }
 
-        // různé typy mají různý počet parametrů - panel se musí znovu rozvrhnout
+        // jiný počet parametrů - znovu rozvrhnout
         revalidate();
         repaint();
     }
@@ -238,7 +235,7 @@ public class ControlPanel extends JPanel {
         btnColor.repaint();
     }
 
-    // ---------- stav promítaný z controlleru ----------
+    // stav z controlleru
 
     public void setObjectMode(boolean objectMode) {
         if (objectMode)
@@ -247,7 +244,6 @@ public class ControlPanel extends JPanel {
             radioCamera.setSelected(true);
     }
 
-    /** Naplní seznam těles a vybere zadané. */
     public void setSolids(List<String> names, int selectedIndex) {
         updatingSolids = true;
         comboSolids.removeAllItems();
@@ -263,15 +259,14 @@ public class ControlPanel extends JPanel {
         updatingSolids = false;
     }
 
-    // ---------- listenery pro controller ----------
+    // listenery
 
-    /** Posílá true = režim těleso, false = režim kamera. */
+    // true = těleso, false = kamera
     public void addModeListener(Consumer<Boolean> listener) {
         radioCamera.addActionListener(e -> listener.accept(false));
         radioSolid.addActionListener(e -> listener.accept(true));
     }
 
-    /** Posílá index tělesa vybraného v seznamu. */
     public void addSelectionListener(Consumer<Integer> listener) {
         comboSolids.addActionListener(e -> {
             if (!updatingSolids && comboSolids.getSelectedIndex() >= 0)
@@ -302,10 +297,7 @@ public class ControlPanel extends JPanel {
         });
     }
 
-    /**
-     * Panel, který se v BoxLayoutu roztáhne na šířku, ale na výšku jen podle obsahu.
-     * Výška se počítá pokaždé znovu, takže sedí i když se obsah mění (pole parametrů).
-     */
+    // na šířku roztažený, na výšku podle obsahu
     private static class FitHeightPanel extends JPanel {
         @Override
         public Dimension getMaximumSize() {
@@ -313,7 +305,7 @@ public class ControlPanel extends JPanel {
         }
     }
 
-    // čtvereček s vybranou barvou na tlačítku
+    // čtvereček s barvou na tlačítku
     private static class ColorIcon implements Icon {
         private Color color;
         private final int size;

@@ -13,7 +13,7 @@ public abstract class Solid {
 
     protected Mat4 model = new Mat4Identity();
 
-    // název tělesa, např. pro výpis vybraného tělesa
+    // název tělesa
     protected String name = "těleso";
 
     public List<Point3D> getVb() {
@@ -32,13 +32,12 @@ public abstract class Solid {
         return name;
     }
 
-    /** Vlastní název tělesa, např. „malá krychle“. Vrací this, aby šlo psát new Cube(...).setName(...). */
+    // vrací this, jde řetězit: new Cube(...).setName(...)
     public Solid setName(String name) {
         this.name = name;
         return this;
     }
 
-    /** Vlastní barva tělesa. Vrací this, aby šlo psát new Cube(...).setColor(...). */
     public Solid setColor(Col color) {
         this.color = color;
         return this;
@@ -52,26 +51,12 @@ public abstract class Solid {
         this.model = model;
     }
 
-    // ---------------------------------------------------------------
-    // Transformace tělesa
-    // Všechny jdou přes transform() / transformAroundCenter(), takže nová
-    // transformace (zvětšení, otočení kolem Y, ...) je jen další krátká metoda.
-    // ---------------------------------------------------------------
-
-    /**
-     * Přidá k tělesu transformaci ve světových souřadnicích.
-     * Body se násobí zleva (p * M), takže nová matice se přidává doprava
-     * a provede se až po všech dosavadních transformacích.
-     */
+    // transformace - přidá se doprava, provede se po dosavadních
     public void transform(Mat4 transformation) {
         model = model.mul(transformation);
     }
 
-    /**
-     * Přidá transformaci provedenou vzhledem ke středu tělesa:
-     * střed posune do počátku, provede transformaci a střed vrátí zpět.
-     * Těleso se tak např. otáčí na místě, ne kolem počátku scény.
-     */
+    // transformace kolem středu tělesa (střed do počátku, transformace, střed zpět)
     public void transformAroundCenter(Mat4 transformation) {
         Point3D c = getCenter();
         transform(new Mat4Transl(-c.getX(), -c.getY(), -c.getZ())
@@ -79,25 +64,24 @@ public abstract class Solid {
                 .mul(new Mat4Transl(c.getX(), c.getY(), c.getZ())));
     }
 
-    /** Posune těleso o zadaný vektor. */
     public void translate(Vec3D delta) {
         transform(new Mat4Transl(delta));
     }
 
-    /** Otočí těleso kolem osy X procházející jeho středem. */
     public void rotateX(double angle) {
         transformAroundCenter(new Mat4RotX(angle));
     }
 
-    /** Otočí těleso kolem osy Z procházející jeho středem. */
     public void rotateZ(double angle) {
         transformAroundCenter(new Mat4RotZ(angle));
     }
 
-    /**
-     * Střed tělesa ve světových souřadnicích:
-     * střed obalového kvádru vrcholů, posunutý aktuální modelovací maticí.
-     */
+    // factor > 1 zvětší, < 1 zmenší
+    public void scale(double factor) {
+        transformAroundCenter(new Mat4Scale(factor));
+    }
+
+    // střed obalového kvádru ve světových souřadnicích
     public Point3D getCenter() {
         double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
         double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;

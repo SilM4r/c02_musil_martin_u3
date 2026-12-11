@@ -26,7 +26,7 @@ public class Renderer {
         render(solid, solid.getColor());
     }
 
-    /** Vykreslí těleso zadanou barvou místo jeho vlastní (např. pro zvýraznění). */
+    // vykreslení jinou barvou (zvýraznění)
     public void render(Solid solid, Col color) {
         lineRasterizer.setColor(color);
 

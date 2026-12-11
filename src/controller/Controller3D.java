@@ -23,12 +23,12 @@ public class Controller3D {
     // Renderers
     private Renderer renderer;
     // Solids
-    // osy - jen se vykreslují, vybrat ani posunout nejdou
+    // osy - jen vykreslení
     private final List<Solid> axes = new ArrayList<>();
-    // tělesa scény - dají se vybírat a hýbat s nimi
+    // tělesa - výběr a pohyb
     private final List<Solid> solids = new ArrayList<>();
     private int selectedIndex = 0;
-    // false = klávesy hýbou kamerou, true = hýbou vybraným tělesem
+    // false = kamera, true = těleso
     private boolean objectMode = false;
 
     private static final Col HIGHLIGHT_COLOR = new Col(0xffffff);
@@ -39,6 +39,7 @@ public class Controller3D {
 
     private static final double MOVE_STEP = 0.1;
     private static final double ROTATE_STEP = Math.toRadians(5);
+    private static final double SCALE_STEP = 1.1;
 
     public Controller3D(Panel panel, ControlPanel controlPanel) {
         this.panel = panel;
@@ -75,7 +76,7 @@ public class Controller3D {
         axes.add(new Axis(new Point3D(0, 1, 0), new Col(0x00ff00)));
         axes.add(new Axis(new Point3D(0, 0, 1), new Col(0x0000ff)));
 
-        // tělesa - nové těleso stačí přidat sem, výběr i pohyb fungují samy
+        // tělesa
         solids.add(new Cube(new Point3D(0.25, 0.25, 0.25), 0.5));
         solids.add(new Pyramid(new Point3D(-0.75, 0.5, 0), 0.5, 0.6));
         solids.add(new Cone(new Point3D(1.0, 0.75, 0), 0.25, 0.6));
@@ -89,26 +90,26 @@ public class Controller3D {
     }
 
     private void initListeners() {
-        // jinak si Tab sebere Swing na přepínání fokusu a do keyPressed nedojde
+        // jinak Tab sebere Swing na přepínání fokusu
         panel.setFocusTraversalKeysEnabled(false);
 
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
-                    // přepnutí režimu kamera / těleso
+                    // režim kamera / těleso
                     case KeyEvent.VK_M -> {
                         objectMode = !objectMode;
                         controlPanel.setObjectMode(objectMode);
                     }
-                    // výběr dalšího tělesa
+                    // další těleso
                     case KeyEvent.VK_TAB -> {
                         selectedIndex = (selectedIndex + 1) % solids.size();
                         controlPanel.setSelectedSolid(selectedIndex);
                     }
                     default -> {
                         if (objectMode)
-                            moveSelectedSolid(e.getKeyCode());
+                            moveSelectedSolid(e);
                         else
                             moveCamera(e.getKeyCode());
                     }
@@ -119,7 +120,7 @@ public class Controller3D {
             }
         });
 
-        // kliknutí do scény vrátí fokus z bočního panelu (např. z pole Název), ať zase fungují klávesy
+        // klik do scény vrátí fokus z panelu
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -144,7 +145,7 @@ public class Controller3D {
         });
 
         controlPanel.addCreateSolidListener((type, center, params, name, color) -> {
-            // bez zadaného bodu se těleso objeví 2 jednotky před kamerou, ať je hned vidět
+            // bez bodu 2 jednotky před kamerou
             if (center == null)
                 center = new Point3D(camera.getPosition().add(camera.getViewVector().mul(2)));
             Solid solid = type.create(center, params)
@@ -152,7 +153,7 @@ public class Controller3D {
                     .setColor(new Col(color.getRGB() & 0xffffff));
             solids.add(solid);
 
-            // nové těleso rovnou vybereme
+            // vybrat nové těleso
             selectedIndex = solids.size() - 1;
             controlPanel.setSolids(solidNames(), selectedIndex);
 
@@ -186,20 +187,22 @@ public class Controller3D {
         }
     }
 
-    /**
-     * Pohyb vybraného tělesa stejnými klávesami jako kamera.
-     * Dopředu / doleva se bere podle toho, kam se dívá kamera (jen vodorovně),
-     * takže W těleso vždy odsune od pozorovatele, ať je kamera natočená jakkoli.
-     */
-    private void moveSelectedSolid(int keyCode) {
+    // pohyb tělesa - směr podle toho, kam se kamera dívá vodorovně
+    private void moveSelectedSolid(KeyEvent e) {
         Solid solid = solids.get(selectedIndex);
+
+        // měřítko podle znaku ('=' na US klávesnici bez Shiftu)
+        switch (e.getKeyChar()) {
+            case '+', '=' -> solid.scale(SCALE_STEP);
+            case '-' -> solid.scale(1 / SCALE_STEP);
+        }
 
         double azimuth = camera.getAzimuth();
         Vec3D forward = new Vec3D(Math.cos(azimuth), Math.sin(azimuth), 0).mul(MOVE_STEP);
         Vec3D right = new Vec3D(Math.sin(azimuth), -Math.cos(azimuth), 0).mul(MOVE_STEP);
         Vec3D up = new Vec3D(0, 0, MOVE_STEP);
 
-        switch (keyCode) {
+        switch (e.getKeyCode()) {
             // posun tělesa
             case KeyEvent.VK_W -> solid.translate(forward);
             case KeyEvent.VK_S -> solid.translate(forward.mul(-1));
@@ -219,7 +222,7 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        // vybrané těleso se vykreslí zvýrazňující barvou
+        // vybrané těleso zvýrazněné
         for (int i = 0; i < solids.size(); i++) {
             if (i == selectedIndex)
                 renderer.render(solids.get(i), HIGHLIGHT_COLOR);
