@@ -2,6 +2,7 @@ package renderer;
 
 import rasterize.LineRasterizer;
 import solid.Solid;
+import transforms.Col;
 import transforms.Mat4;
 import transforms.Point3D;
 import transforms.Vec3D;
@@ -22,7 +23,12 @@ public class Renderer {
 
 
     public void render(Solid solid) {
-        lineRasterizer.setColor(solid.getColor());
+        render(solid, solid.getColor());
+    }
+
+    /** Vykreslí těleso zadanou barvou místo jeho vlastní (např. pro zvýraznění). */
+    public void render(Solid solid, Col color) {
+        lineRasterizer.setColor(color);
 
         // MVP
         Mat4 mvp = solid.getModel().mul(view).mul(proj);

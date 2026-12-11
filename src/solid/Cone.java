@@ -15,6 +15,7 @@ public class Cone extends Solid {
     // segments - počet úseček kružnice podstavy
     public Cone(Point3D baseCenter, double radius, double height, int segments) {
         color = new Col(0x00ffff);
+        name = "kužel";
 
         double x = baseCenter.getX();
         double y = baseCenter.getY();

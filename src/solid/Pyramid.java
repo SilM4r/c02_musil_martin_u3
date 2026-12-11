@@ -8,6 +8,7 @@ public class Pyramid extends Solid {
     // baseCenter - střed podstavy, size - hrana podstavy, height - výška v ose z
     public Pyramid(Point3D baseCenter, double size, double height) {
         color = new Col(0xff00ff);
+        name = "jehlan";
 
         // polovina hrany podstavy
         double h = size / 2;

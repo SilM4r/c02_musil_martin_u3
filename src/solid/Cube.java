@@ -8,6 +8,7 @@ public class Cube extends Solid {
     // center - střed, size - délka hrany
     public Cube(Point3D center, double size) {
         color = new Col(0xffff00);
+        name = "krychle";
 
         // polovina hrany
         double h = size / 2;

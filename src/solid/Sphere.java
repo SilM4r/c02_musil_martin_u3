@@ -16,6 +16,7 @@ public class Sphere extends Solid {
     // segments - počet poledníků, stacks - počet pásů mezi póly
     public Sphere(Point3D center, double radius, int segments, int stacks) {
         color = new Col(0xff6699);
+        name = "koule";
 
         double x = center.getX();
         double y = center.getY();

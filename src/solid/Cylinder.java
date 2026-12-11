@@ -15,6 +15,7 @@ public class Cylinder extends Solid {
     // segments - počet úseček kružnice podstavy
     public Cylinder(Point3D baseCenter, double radius, double height, int segments) {
         color = new Col(0xff8800);
+        name = "válec";
 
         double x = baseCenter.getX();
         double y = baseCenter.getY();
