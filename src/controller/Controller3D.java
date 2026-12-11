@@ -23,6 +23,14 @@ public class Controller3D {
     private Solid axisX, axisY, axisZ;
     //cube
     private Solid cube;
+    //pyramid
+    private Solid pyramid;
+    //cone
+    private Solid cone;
+    //cylinder
+    private Solid cylinder;
+    //sphere
+    private Solid sphere;
 
     private Camera camera;
     private Mat4 proj;
@@ -66,7 +74,19 @@ public class Controller3D {
         axisZ = new Axis(new Point3D(0, 0, 1), new Col(0x0000ff));
 
         //cube
-        cube = new Cube();
+        cube = new Cube(new Point3D(0.25, 0.25, 0.25), 0.5);
+
+        //pyramid
+        pyramid = new Pyramid(new Point3D(-0.75, 0.5, 0), 0.5, 0.6);
+
+        //cone
+        cone = new Cone(new Point3D(1.0, 0.75, 0), 0.25, 0.6);
+
+        //cylinder
+        cylinder = new Cylinder(new Point3D(2.0, 1.0, 0), 0.25, 0.6);
+
+        //sphere
+        sphere = new Sphere(new Point3D(-2.0, 1.5, 0.35), 0.35);
 
         initListeners();
 
@@ -104,7 +124,11 @@ public class Controller3D {
         panel.getRaster().clear();
 
         renderer.render(cube);
-        // osy až nakonec, ať je nepřekryjí tělesa
+        renderer.render(pyramid);
+        renderer.render(cone);
+        renderer.render(cylinder);
+        renderer.render(sphere);
+        // osy nakonec, ať je tělesa nepřekryjí !!!
         renderer.render(axisX);
         renderer.render(axisY);
         renderer.render(axisZ);

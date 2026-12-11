@@ -3,9 +3,7 @@ package solid;
 import transforms.Col;
 import transforms.Point3D;
 
-/**
- * Osa souřadnicového systému scény - úsečka z počátku do zadaného bodu.
- */
+// osa scény - úsečka z počátku do bodu end
 public class Axis extends Solid {
 
     public Axis(Point3D end, Col color) {

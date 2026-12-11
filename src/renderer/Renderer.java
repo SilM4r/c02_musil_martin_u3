@@ -24,7 +24,7 @@ public class Renderer {
     public void render(Solid solid) {
         lineRasterizer.setColor(solid.getColor());
 
-        // MVP: model space -> world space -> view space -> clip space
+        // MVP
         Mat4 mvp = solid.getModel().mul(view).mul(proj);
 
         for(int i = 0; i < solid.getIb().size() - 1; i += 2) {
