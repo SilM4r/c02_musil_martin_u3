@@ -40,6 +40,11 @@ public class Controller3D {
     private static final double MOVE_STEP = 0.1;
     private static final double ROTATE_STEP = Math.toRadians(5);
     private static final double SCALE_STEP = 1.1;
+    // úhel na pixel tažení myší
+    private static final double MOUSE_SENSITIVITY = Math.toRadians(0.3);
+
+    // poslední pozice myši při tažení
+    private int lastMouseX, lastMouseY;
 
     public Controller3D(Panel panel, ControlPanel controlPanel) {
         this.panel = panel;
@@ -120,13 +125,32 @@ public class Controller3D {
             }
         });
 
-        // klik do scény vrátí fokus z panelu
-        panel.addMouseListener(new MouseAdapter() {
+        // klik do scény vrátí fokus z panelu, tažení rozhlíží kamerou
+        MouseAdapter mouse = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 panel.requestFocusInWindow();
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
             }
-        });
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int dx = e.getX() - lastMouseX;
+                int dy = e.getY() - lastMouseY;
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+
+                // doprava = doprava (azimut dolů), nahoru = nahoru (y v okně roste dolů)
+                camera = camera.addAzimuth(-dx * MOUSE_SENSITIVITY)
+                        .addZenith(-dy * MOUSE_SENSITIVITY);
+
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
+            }
+        };
+        panel.addMouseListener(mouse);
+        panel.addMouseMotionListener(mouse);
     }
 
     private void initControlPanel() {
@@ -216,6 +240,9 @@ public class Controller3D {
             // náklon tělesa
             case KeyEvent.VK_R -> solid.rotateX(ROTATE_STEP);
             case KeyEvent.VK_F -> solid.rotateX(-ROTATE_STEP);
+            // rotace kolem osy Y
+            case KeyEvent.VK_T -> solid.rotateY(ROTATE_STEP);
+            case KeyEvent.VK_G -> solid.rotateY(-ROTATE_STEP);
         }
     }
 

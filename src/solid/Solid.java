@@ -72,6 +72,10 @@ public abstract class Solid {
         transformAroundCenter(new Mat4RotX(angle));
     }
 
+    public void rotateY(double angle) {
+        transformAroundCenter(new Mat4RotY(angle));
+    }
+
     public void rotateZ(double angle) {
         transformAroundCenter(new Mat4RotZ(angle));
     }
