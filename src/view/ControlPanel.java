@@ -20,8 +20,13 @@ public class ControlPanel extends JPanel {
         void create(SolidType type, Point3D center, double[] params, String name, Color color);
     }
 
+    private static final int PANEL_WIDTH = 240;
+
     private final JRadioButton radioCamera;
     private final JRadioButton radioSolid;
+
+    private final JRadioButton radioPerspective;
+    private final JRadioButton radioOrthographic;
 
     private final JComboBox<String> comboSolids;
     // programová změna výběru se neposílá zpět controlleru
@@ -48,7 +53,6 @@ public class ControlPanel extends JPanel {
     public ControlPanel() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(new EmptyBorder(10, 10, 10, 10));
-        setPreferredSize(new Dimension(240, 600));
 
         // režim ovládání
         JPanel modePanel = new JPanel();
@@ -68,6 +72,25 @@ public class ControlPanel extends JPanel {
         modePanel.add(radioCamera);
         modePanel.add(Box.createVerticalStrut(4));
         modePanel.add(radioSolid);
+
+        // projekce
+        JPanel projPanel = new JPanel();
+        projPanel.setLayout(new BoxLayout(projPanel, BoxLayout.Y_AXIS));
+        projPanel.setBorder(new TitledBorder("Projekce [P]"));
+        projPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        radioPerspective = new JRadioButton("Perspektivní", true);
+        radioOrthographic = new JRadioButton("Pravoúhlá");
+        radioPerspective.setFocusable(false);
+        radioOrthographic.setFocusable(false);
+
+        ButtonGroup projGroup = new ButtonGroup();
+        projGroup.add(radioPerspective);
+        projGroup.add(radioOrthographic);
+
+        projPanel.add(radioPerspective);
+        projPanel.add(Box.createVerticalStrut(4));
+        projPanel.add(radioOrthographic);
 
         // výběr tělesa
         JPanel selectPanel = new JPanel();
@@ -174,11 +197,14 @@ public class ControlPanel extends JPanel {
 
         // roztažení na šířku panelu
         modePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, modePanel.getPreferredSize().height));
+        projPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, projPanel.getPreferredSize().height));
         selectPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, selectPanel.getPreferredSize().height));
         rebuildParams();
         helpPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, helpPanel.getPreferredSize().height));
 
         add(modePanel);
+        add(Box.createVerticalStrut(8));
+        add(projPanel);
         add(Box.createVerticalStrut(8));
         add(selectPanel);
         add(Box.createVerticalStrut(8));
@@ -224,6 +250,12 @@ public class ControlPanel extends JPanel {
         repaint();
     }
 
+    // pevná šířka, výška podle obsahu (posouvá se v JScrollPane)
+    @Override
+    public Dimension getPreferredSize() {
+        return new Dimension(PANEL_WIDTH, super.getPreferredSize().height);
+    }
+
     private String formatHex(Color c) {
         return String.format("#%06X", (0xFFFFFF & c.getRGB()));
     }
@@ -242,6 +274,13 @@ public class ControlPanel extends JPanel {
             radioSolid.setSelected(true);
         else
             radioCamera.setSelected(true);
+    }
+
+    public void setOrthographic(boolean orthographic) {
+        if (orthographic)
+            radioOrthographic.setSelected(true);
+        else
+            radioPerspective.setSelected(true);
     }
 
     public void setSolids(List<String> names, int selectedIndex) {
@@ -265,6 +304,12 @@ public class ControlPanel extends JPanel {
     public void addModeListener(Consumer<Boolean> listener) {
         radioCamera.addActionListener(e -> listener.accept(false));
         radioSolid.addActionListener(e -> listener.accept(true));
+    }
+
+    // true = pravoúhlá, false = perspektivní
+    public void addProjectionListener(Consumer<Boolean> listener) {
+        radioPerspective.addActionListener(e -> listener.accept(false));
+        radioOrthographic.addActionListener(e -> listener.accept(true));
     }
 
     public void addSelectionListener(Consumer<Integer> listener) {

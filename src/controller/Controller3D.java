@@ -34,12 +34,16 @@ public class Controller3D {
     private static final Col HIGHLIGHT_COLOR = new Col(0xffffff);
 
     private Camera camera;
-    private Mat4 proj;
+    private Mat4 perspProj, orthoProj;
+    // false = perspektivní, true = pravoúhlá
+    private boolean orthographic = false;
 
 
     private static final double MOVE_STEP = 0.1;
     private static final double ROTATE_STEP = Math.toRadians(5);
     private static final double SCALE_STEP = 1.1;
+    // výška viditelné oblasti u pravoúhlé projekce
+    private static final double ORTHO_HEIGHT = 4;
     // úhel na pixel tažení myší
     private static final double MOUSE_SENSITIVITY = Math.toRadians(0.3);
 
@@ -57,13 +61,16 @@ public class Controller3D {
                 .withZenith(Math.toRadians(-23))
                 .withFirstPerson(true);
 
-        // vytvořím projekční matici
-        proj = new Mat4PerspRH(
+        // vytvořím projekční matice
+        double aspect = panel.getRaster().getHeight() / (double) panel.getRaster().getWidth();
+        perspProj = new Mat4PerspRH(
                 Math.toRadians(90),
-                panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
+                aspect,
                 0.1,
                 100
                 );
+        // pravoúhlá - viditelný kvádr vysoký ORTHO_HEIGHT, šířka podle poměru okna
+        orthoProj = new Mat4OrthoRH(ORTHO_HEIGHT / aspect, ORTHO_HEIGHT, 0.1, 100);
 
         // Rasterizers
         lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
@@ -73,7 +80,7 @@ public class Controller3D {
                 panel.getRaster().getHeight(),
                 lineRasterizer,
                 camera.getViewMatrix(),
-                proj
+                perspProj
         );
 
         // osy
@@ -106,6 +113,11 @@ public class Controller3D {
                     case KeyEvent.VK_M -> {
                         objectMode = !objectMode;
                         controlPanel.setObjectMode(objectMode);
+                    }
+                    // perspektivní / pravoúhlá projekce
+                    case KeyEvent.VK_P -> {
+                        setOrthographic(!orthographic);
+                        controlPanel.setOrthographic(orthographic);
                     }
                     // další těleso
                     case KeyEvent.VK_TAB -> {
@@ -162,6 +174,12 @@ public class Controller3D {
             panel.requestFocusInWindow();
         });
 
+        controlPanel.addProjectionListener(ortho -> {
+            setOrthographic(ortho);
+            drawScene();
+            panel.requestFocusInWindow();
+        });
+
         controlPanel.addSelectionListener(index -> {
             selectedIndex = index;
             drawScene();
@@ -184,6 +202,11 @@ public class Controller3D {
             drawScene();
             panel.requestFocusInWindow();
         });
+    }
+
+    private void setOrthographic(boolean orthographic) {
+        this.orthographic = orthographic;
+        renderer.setProj(orthographic ? orthoProj : perspProj);
     }
 
     private List<String> solidNames() {

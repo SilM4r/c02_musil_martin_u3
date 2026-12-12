@@ -17,7 +17,16 @@ public class Window extends JFrame {
         controlPanel = new ControlPanel();
 
         add(panel, BorderLayout.CENTER);
-        add(controlPanel, BorderLayout.EAST);
+        // panel se posouvá, když se nevejde na výšku okna
+        JScrollPane scroll = new JScrollPane(controlPanel,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.setPreferredSize(new Dimension(
+                controlPanel.getPreferredSize().width + scroll.getVerticalScrollBar().getPreferredSize().width,
+                height));
+        add(scroll, BorderLayout.EAST);
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
