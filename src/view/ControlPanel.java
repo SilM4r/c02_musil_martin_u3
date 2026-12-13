@@ -193,7 +193,7 @@ public class ControlPanel extends JPanel {
         helpPanel.setBorder(new TitledBorder("Klávesy"));
         helpPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         helpPanel.add(new JLabel("<html>WSAD – pohyb<br>Shift / Ctrl – nahoru / dolů<br>"
-                + "Q / E – otočení<br>R / F – náklon<br>T / G – rotace Y (těleso)<br>+ / − – měřítko (těleso)<br>tažení myší – rozhlížení</html>"));
+                + "Q / E – otočení<br>R / F – náklon<br>T / G – rotace Y (těleso)<br>+ / − – měřítko (těleso)<br>tažení myší – rozhlížení<br>klik na těleso – výběr</html>"));
 
         // roztažení na šířku panelu
         modePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, modePanel.getPreferredSize().height));

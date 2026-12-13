@@ -47,6 +47,9 @@ public class Controller3D {
     // úhel na pixel tažení myší
     private static final double MOUSE_SENSITIVITY = Math.toRadians(0.3);
 
+    // jak daleko od hrany (v pixelech) jde těleso vybrat kliknutím
+    private static final int GRAB_RANGE = 10;
+
     // poslední pozice myši při tažení
     private int lastMouseX, lastMouseY;
 
@@ -94,6 +97,19 @@ public class Controller3D {
         solids.add(new Cone(new Point3D(1.0, 0.75, 0), 0.25, 0.6));
         solids.add(new Cylinder(new Point3D(2.0, 1.0, 0), 0.25, 0.6));
         solids.add(new Sphere(new Point3D(-2.0, 1.5, 0.35), 0.35));
+
+        // kubiky ze stejných 4 pevně zadaných bodů
+        // p1, p4 - protilehlé vrcholy krychle, p2, p3 - mimo krychli, ať je vidět zakřivení
+        Point3D p1 = new Point3D(0.5, 0, 0);
+        Point3D p2 = new Point3D(1.25, 0.25, 1.0);
+        Point3D p3 = new Point3D(-0.75, 0.0, 1.25);
+        Point3D p4 = new Point3D(0, 0.5, 0.5);
+        solids.add(new CubicCurve(CubicCurve.Type.FERGUSON, p1, p2, p3, p4, new Col(0x99ff99)));
+        solids.add(new CubicCurve(CubicCurve.Type.COONS, p1, p2, p3, p4, new Col(0x9999ff)));
+        solids.add(new CubicCurve(CubicCurve.Type.BEZIER, p1, p2, p3, p4, new Col(0xffcc66)));
+
+        // parametrická křivka
+        solids.add(new PolynomialCurve());
 
         initListeners();
         initControlPanel();
@@ -144,6 +160,17 @@ public class Controller3D {
                 panel.requestFocusInWindow();
                 lastMouseX = e.getX();
                 lastMouseY = e.getY();
+            }
+
+            // kliknutí bez tažení vybere těleso
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int index = nearestSolid(e.getX(), e.getY());
+                if (index != -1) {
+                    selectedIndex = index;
+                    controlPanel.setSelectedSolid(selectedIndex);
+                    drawScene();
+                }
             }
 
             @Override
@@ -202,6 +229,26 @@ public class Controller3D {
             drawScene();
             panel.requestFocusInWindow();
         });
+    }
+
+    // index tělesa s nejbližší hranou v okruhu GRAB_RANGE, jinak -1
+    private int nearestSolid(int x, int y) {
+        double minDistance = Double.MAX_VALUE;
+        int minDistanceIndex = 0;
+        for (int i = 0; i < solids.size(); i++) {
+            double distance = renderer.distanceToSolid(solids.get(i), x, y);
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                minDistanceIndex = i;
+            }
+        }
+
+        if (minDistance <= GRAB_RANGE) {
+            return minDistanceIndex;
+        } else {
+            return -1;
+        }
     }
 
     private void setOrthographic(boolean orthographic) {
